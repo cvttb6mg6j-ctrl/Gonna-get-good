@@ -1,0 +1,10 @@
+{
+  "name": "Project 52 Training Tracker",
+  "short_name": "Project 52",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "description": "Personal 12-month strength, volume and cardio tracker.",
+  "icons": []
+}

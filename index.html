@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Project 52">
+<link rel="manifest" href="manifest.json">
+<title>Project 52</title>
+<style>
+:root{--bg:#101820;--panel:#192630;--panel2:#22323d;--line:#344752;--text:#f3f6f7;--muted:#a9b8c0;--lime:#c4f06a;--blue:#7dc8ef;--orange:#ffbd73;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:760px;margin:auto;padding:18px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 20px}.brand{font-size:12px;letter-spacing:2.5px;color:var(--lime);font-weight:800}.year{color:var(--muted);font-size:13px}.hero{background:linear-gradient(135deg,#253945,#192630);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px}.hero h1{font-size:29px;margin:5px 0}.hero p{margin:0;color:var(--muted);line-height:1.45}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.kpi .num{font-size:27px;font-weight:800;letter-spacing:-1px}.kpi .label,.muted{color:var(--muted);font-size:12px}.section-title{font-size:17px;font-weight:800;margin:22px 2px 10px}.tabs{display:flex;gap:7px;overflow:auto;margin:14px 0 18px;padding-bottom:3px}.tab{border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--muted);white-space:nowrap;background:transparent;font-weight:700}.tab.active{background:var(--lime);border-color:var(--lime);color:#17200f}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;background:#101a21;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font-size:16px;min-height:45px}.btn{border:0;border-radius:12px;padding:13px 16px;background:var(--lime);color:#17200f;font-size:14px;font-weight:850;width:100%;margin-top:8px}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.progress{height:8px;background:#0d151b;border-radius:20px;overflow:hidden;margin:9px 0 5px}.bar{height:100%;background:var(--lime);border-radius:20px}.exercise{padding:12px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.exercise-name{font-weight:750}.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}.pill{font-size:11px;color:var(--lime);border:1px solid #60783d;border-radius:30px;padding:4px 8px}.smallbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 10px;border-radius:9px}.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.5}.danger{color:var(--red)}.history-item{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.footer{margin-top:26px;color:var(--muted);font-size:11px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand">PROJECT 52</div><div class="year">2027 TRAINING YEAR</div></div>
+  <section class="hero">
+    <div class="row between"><span class="pill">YOUR TRAINING HQ</span><span id="today" class="year"></span></div>
+    <h1>Do the work.<br>Track the progress.</h1>
+    <p>Flexible sessions. Fixed monthly quotas. Earned compound progression. Six hours of cardio every week.</p>
+  </section>
+  <div class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="log">Log training</button>
+    <button class="tab" data-tab="progression">Progression</button>
+    <button class="tab" data-tab="history">History & backup</button>
+  </div>
+
+  <section id="dashboard">
+    <div class="row between">
+      <div class="section-title" style="margin-top:4px">Monthly overview</div>
+      <select id="monthSelect" class="smallbtn" aria-label="Select month"></select>
+    </div>
+    <div class="grid">
+      <div class="card kpi"><div class="num" id="totalDone">0</div><div class="label">REPS LOGGED THIS MONTH</div></div>
+      <div class="card kpi"><div class="num" id="quotaPct">0%</div><div class="label">MONTHLY QUOTA COMPLETE</div></div>
+      <div class="card kpi"><div class="num" id="cardioWeek">0.0h</div><div class="label">CARDIO THIS WEEK</div></div>
+      <div class="card kpi"><div class="num">6.0h</div><div class="label">WEEKLY CARDIO MINIMUM</div></div>
+    </div>
+    <div class="card">
+      <div class="row between"><strong>Monthly rep targets</strong><span class="muted" id="monthLabel"></span></div>
+      <div id="quotaList"></div>
+    </div>
+    <div class="card">
+      <div class="row between"><strong>Compound working loads</strong><span class="muted">kg · planned</span></div>
+      <div id="loadList"></div>
+      <p class="note">Planned increases are conditional, not automatic. Hold or reduce a load if technique, pain or recovery says so.</p>
+    </div>
+  </section>
+
+  <section id="log" class="hidden">
+    <div class="section-title" style="margin-top:4px">Log a set</div>
+    <div class="card">
+      <div class="field"><label>DATE</label><input id="logDate" type="date"></div>
+      <div class="field"><label>EXERCISE</label><select id="exercise"></select></div>
+      <div class="grid">
+        <div class="field"><label>WEIGHT (KG)</label><input id="weight" type="number" min="0" step="0.5" placeholder="e.g. 80"></div>
+        <div class="field"><label>REPS</label><input id="reps" type="number" min="1" step="1" placeholder="e.g. 8"></div>
+      </div>
+      <div class="field"><label>NOTE (OPTIONAL)</label><input id="note" type="text" placeholder="How did it feel?"></div>
+      <button class="btn" id="saveSet">Save set</button>
+      <p class="note">Every logged rep counts. Sets can be 3, 8, 12 or whatever you choose. Warm-up sets only count if you intentionally log them at the quota's working load.</p>
+    </div>
+    <div class="section-title">Log cardio</div>
+    <div class="card">
+      <div class="grid">
+        <div class="field"><label>DATE</label><input id="cardioDate" type="date"></div>
+        <div class="field"><label>DURATION (MINUTES)</label><input id="minutes" type="number" min="1" step="1" placeholder="e.g. 45"></div>
+      </div>
+      <div class="field"><label>ACTIVITY</label><select id="activity"><option>Walking</option><option>Incline treadmill</option><option>Cycling</option><option>Rowing</option><option>Intervals</option><option>Other</option></select></div>
+      <button class="btn" id="saveCardio">Save cardio</button>
+    </div>
+  </section>
+
+  <section id="progression" class="hidden">
+    <div class="section-title" style="margin-top:4px">Compound progression plan</div>
+    <div class="card">
+      <p class="note">Starting loads supplied by you. Planned increases: +2.5 kg monthly for bench, Pendlay row, OHP and squat; +5 kg for deadlift. These are targets only when the prior month is earned.</p>
+      <div id="progressTable"></div>
+    </div>
+    <div class="card">
+      <strong>Set your current working loads</strong>
+      <p class="note">Edit these if you hold a month, adjust a lift, or establish a different safe working weight. This does not change your logged history.</p>
+      <div id="loadEditors"></div>
+      <button class="btn" id="saveLoads">Save current loads</button>
+    </div>
+    <div class="card">
+      <strong>Progression rule</strong>
+      <p class="note">Advance only when the month's work was completed with sound technique, tolerable effort and good recovery. Shoulder symptoms override the OHP schedule. A planned target is never a reason to push through pain.</p>
+    </div>
+  </section>
+
+  <section id="history" class="hidden">
+    <div class="section-title" style="margin-top:4px">Recent training log</div>
+    <div class="card" id="historyList"></div>
+    <div class="section-title">Your data belongs to you</div>
+    <div class="card">
+      <p class="note">Training entries are stored in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p>
+      <button class="btn" id="exportData">Export backup (JSON)</button>
+      <div class="field"><label>RESTORE FROM BACKUP</label><input id="importFile" type="file" accept="application/json"></div>
+      <button class="btn secondary" id="clearData">Clear all app data</button>
+    </div>
+  </section>
+  <div class="footer">PROJECT 52 · Built for consistent training, not ego lifting.</div>
+</div>
+<script>
+const names=["Bench press","Pendlay row","Overhead press","Squat","Deadlift","Biceps","Triceps","Calves","Lat pulldown","KB swings"];
+const compound=names.slice(0,5);
+const start={"Bench press":80,"Pendlay row":70,"Overhead press":40,"Squat":50,"Deadlift":100};
+const increments={"Bench press":2.5,"Pendlay row":2.5,"Overhead press":2.5,"Squat":2.5,"Deadlift":5};
+const baseTargets={"Bench press":400,"Pendlay row":400,"Overhead press":400,"Squat":400,"Deadlift":200,"Biceps":800,"Triceps":800,"Calves":400,"Lat pulldown":400,"KB swings":400};
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const key="project52_v1";
+let state=loadState();
+function loadState(){try{return JSON.parse(localStorage.getItem(key))||{sets:[],cardio:[],loads:{...start}}}catch(e){return {sets:[],cardio:[],loads:{...start}}}}
+function persist(){localStorage.setItem(key,JSON.stringify(state))}
+function dateISO(d=new Date()){return d.toISOString().slice(0,10)}
+function monthOf(d){return Number(d.slice(5,7))-1}
+function selectedMonth(){return Number(document.getElementById("monthSelect").value)}
+function targetFor(name,m){return name==="Deadlift"?Math.max(90,200-10*m):baseTargets[name]}
+function plannedLoad(name,m){return start[name]+increments[name]*m}
+function monthSets(m){return state.sets.filter(x=>monthOf(x.date)===m&&x.date.startsWith("2027"))}
+function countFor(name,m){return monthSets(m).filter(x=>x.exercise===name).reduce((s,x)=>s+x.reps,0)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderDashboard(){
+ const m=selectedMonth(),sets=monthSets(m),total=sets.reduce((s,x)=>s+x.reps,0);
+ const targetTotal=names.reduce((s,n)=>s+targetFor(n,m),0);
+ document.getElementById("totalDone").textContent=total.toLocaleString();
+ document.getElementById("quotaPct").textContent=Math.round(100*names.reduce((s,n)=>s+Math.min(countFor(n,m),targetFor(n,m)),0)/targetTotal)+"%";
+ document.getElementById("monthLabel").textContent=months[m]+" 2027";
+ const q=document.getElementById("quotaList");q.innerHTML="";
+ names.forEach(n=>{let done=countFor(n,m),t=targetFor(n,m),pct=Math.min(100,done/t*100);q.innerHTML+=`<div class="exercise"><div class="row between"><span class="exercise-name">${n}</span><span class="count">${done} / ${t}</span></div><div class="progress"><div class="bar" style="width:${pct}%"></div></div></div>`});
+ const l=document.getElementById("loadList");l.innerHTML="";
+ compound.forEach(n=>{l.innerHTML+=`<div class="exercise row between"><span class="exercise-name">${n}</span><strong>${state.loads[n]??plannedLoad(n,m)} kg</strong></div>`});
+ const now=new Date(),monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));monday.setHours(0,0,0,0);
+ const mins=state.cardio.filter(x=>new Date(x.date+"T12:00:00")>=monday&&new Date(x.date+"T12:00:00")<=now).reduce((s,x)=>s+x.minutes,0);
+ document.getElementById("cardioWeek").textContent=(mins/60).toFixed(1)+"h";
+}
+function renderProgress(){
+ let t=document.getElementById("progressTable");t.innerHTML='<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:12px"><thead><tr><th style="text-align:left;padding:8px">Month</th>'+compound.map(n=>`<th style="padding:8px">${n.replace(" press","").replace(" row","")}</th>`).join("")+'</tr></thead><tbody>'+months.map((mo,i)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:8px">${mo.slice(0,3)}</td>${compound.map(n=>`<td style="text-align:center;padding:8px">${plannedLoad(n,i)}</td>`).join("")}</tr>`).join("")+'</tbody></table></div>';
+ let e=document.getElementById("loadEditors");e.innerHTML="";
+ compound.forEach(n=>e.innerHTML+=`<div class="field"><label>${n.toUpperCase()} (KG)</label><input type="number" step="0.5" id="load_${names.indexOf(n)}" value="${state.loads[n]??start[n]}"></div>`);
+}
+function renderHistory(){
+ let h=document.getElementById("historyList");let all=[...state.sets.map(x=>({...x,type:"set"})),...state.cardio.map(x=>({...x,type:"cardio"}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+ h.innerHTML=all.length?all.map(x=>x.type==="set"?`<div class="history-item"><div><strong>${esc(x.exercise)}</strong><div class="muted">${x.date}${x.note?" · "+esc(x.note):""}</div></div><strong>${x.reps} reps · ${x.weight}kg</strong></div>`:`<div class="history-item"><div><strong>${esc(x.activity)}</strong><div class="muted">${x.date}</div></div><strong>${x.minutes} min</strong></div>`).join(""):'<p class="muted">No entries yet. Your first logged set starts the story.</p>';
+}
+function renderAll(){renderDashboard();renderProgress();renderHistory()}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["dashboard","log","progression","history"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="dashboard")renderDashboard();if(b.dataset.tab==="history")renderHistory()}));
+const ms=document.getElementById("monthSelect");months.forEach((m,i)=>ms.add(new Option(m+" 2027",i)));ms.value=new Date().getFullYear()===2027?new Date().getMonth():0;ms.addEventListener("change",renderDashboard);
+const ex=document.getElementById("exercise");names.forEach(n=>ex.add(new Option(n,n)));
+document.getElementById("logDate").value=dateISO();document.getElementById("cardioDate").value=dateISO();
+document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"});
+document.getElementById("saveSet").onclick=()=>{let date=document.getElementById("logDate").value,exercise=ex.value,weight=Number(document.getElementById("weight").value),reps=Number(document.getElementById("reps").value),note=document.getElementById("note").value.trim();if(!date||!Number.isFinite(reps)||reps<1||!Number.isFinite(weight)||weight<0){alert("Enter a date, weight and at least one rep.");return}state.sets.push({date,exercise,weight,reps,note,id:Date.now()});persist();document.getElementById("reps").value="";document.getElementById("note").value="";renderAll();alert("Set saved. Every rep counts.")};
+document.getElementById("saveCardio").onclick=()=>{let date=document.getElementById("cardioDate").value,minutes=Number(document.getElementById("minutes").value),activity=document.getElementById("activity").value;if(!date||minutes<1){alert("Enter a date and duration.");return}state.cardio.push({date,minutes,activity,id:Date.now()});persist();document.getElementById("minutes").value="";renderAll();alert("Cardio saved.")};
+document.getElementById("saveLoads").onclick=()=>{compound.forEach(n=>{let v=Number(document.getElementById("load_"+names.indexOf(n)).value);if(v>0)state.loads[n]=v});persist();renderAll();alert("Working loads updated.")};
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="project52-backup-"+dateISO()+".json";a.click();URL.revokeObjectURL(url)};
+document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.sets)||!Array.isArray(x.cardio)||!x.loads)throw Error();state=x;persist();renderAll();alert("Backup restored.")}catch(err){alert("That backup file doesn't look valid.")}e.target.value=""};
+document.getElementById("clearData").onclick=()=>{if(confirm("Delete all Project 52 entries from this browser? Export a backup first if you want to keep them.")){state={sets:[],cardio:[],loads:{...start}};persist();renderAll()}};
+renderAll();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}))}
+</script>
+</body>
+</html>
